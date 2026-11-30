@@ -21,9 +21,9 @@ const generateToken = (user: any): string => {
 const setTokenCookie = (res: Response,  token: string): void => {
     res.cookie('authToken', token,  {
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV === 'production' ? true : false,
         sameSite: 'none'
-    })
+    });
 };
 
 router.post('/register', async (req: Request,  res: Response) => {
@@ -69,7 +69,14 @@ router.post('/login', async (req: Request,  res: Response) => {
        if (!result.user) throw new Error('Invalid Login');
 
        // success user found
-       return res.status(200).json(result.user);
+
+       // create jwt w/user data
+       const authToken: string = generateToken(result.user);
+
+       // store jwt in secure httponly cookie (returned automatically to client w/response)
+       setTokenCookie(res, authToken);
+
+       return res.status(200).json(result.user.username);
    }
    catch (err: unknown) {
        // never show details of login failures, just generic message
@@ -78,7 +85,10 @@ router.post('/login', async (req: Request,  res: Response) => {
 });
 
 router.get('/logout', (req: Request,  res: Response) => {
-   return res.status(200).json({ msg: 'Logged Out' });
+    // clear http-only cookie w/jwt
+    res.clearCookie('authToken');
+
+    return res.status(200).json({ msg: 'Logged Out' });
 });
 
 export default router;
