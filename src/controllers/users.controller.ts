@@ -1,7 +1,30 @@
 import express, { Request,  Response, Router } from "express";
 import User from '../models/user.model.js';
+import jwt from "jsonwebtoken";
 
 const router: Router = express.Router();
+
+// create 1hr jwt w/user data for auth.  called after successful login
+const generateToken = (user: any): string => {
+    const jwtPayload = {
+        id: user._id,
+        username: user.username
+    };
+
+    const jwtOptions = { expiresIn: 3600 };  // 1hr
+
+    // create digitally signed token with above payload and options
+    return jwt.sign(jwtPayload, process.env.JWT_SECRET!, jwtOptions);
+};
+
+// creates secure http-only cookie holding jwt (NOT accessible via client-side JS)
+const setTokenCookie = (res: Response,  token: string): void => {
+    res.cookie('authToken', token,  {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none'
+    })
+};
 
 router.post('/register', async (req: Request,  res: Response) => {
 
