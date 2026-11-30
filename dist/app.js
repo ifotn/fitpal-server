@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser"; // read cookies w/jwt
 // local file imports using .js for runtime
 import exercises from './controllers/exercises.controller.js';
 import User from './models/user.model.js';
+import users from './controllers/users.controller.js';
 // create new express application
 const app = express();
 app.use(express.json()); //bodyParser.json());
@@ -46,6 +47,7 @@ const openApiSpecs = swaggerJSDoc(swaggerSpec);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpecs));
 // map urls to appropriate controllers
 app.use('/api/v1/exercises', exercises);
+app.use('/api/v1/users', users);
 // start server.  use random port on Render server w/4000 as fallback
 const port = process.env.PORT || 4000;
 app.listen(port, () => {

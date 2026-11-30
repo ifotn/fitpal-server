@@ -3,7 +3,6 @@ import express, { Request, Response, Router } from "express";
 
 // model import for CRUD
 import Exercise from "../models/exercise.model.js";
-import {readdirSync} from "node:fs";
 
 // create router to map url requests to correct methods
 const router: Router = express.Router();
