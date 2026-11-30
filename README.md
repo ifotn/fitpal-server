@@ -29,3 +29,9 @@ Live API available at https://fitpal-server-k00z.onrender.com
 ```npm i cors ``` - cors to allow client app access 
 
 ```npm i @types/cors --save-dev``` - cors in dev mode locally
+
+## Lesson 12 Commands
+
+```npm i passport passport-local passport-local-mongoose jsonwebtoken passport-jwt cookie-parser``` - passport + jwt for production
+
+```npm i @types/passport @types/passport-local @types/jsonwebtoken @types/passport-jwt @types/cookie-parser -–save-dev``` - passport + jwt for dev
