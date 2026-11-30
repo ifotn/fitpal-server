@@ -7,6 +7,7 @@ import bodyParser from "body-parser"; // to read body of http POST / PUT request
 import cors from "cors";
 import passport from "passport";
 import cookieParser from "cookie-parser";  // read cookies w/jwt
+import { Strategy, ExtractJwt, type StrategyOptionsWithoutRequest } from "passport-jwt";
 
 // local file imports using .js for runtime
 import exercises from './controllers/exercises.controller.js';
@@ -32,6 +33,32 @@ passport.use(User.createStrategy());
 // enable session mgmt for users
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
+
+// jwt config
+const jwtOptions: StrategyOptionsWithoutRequest = {
+    jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+    secretOrKey: process.env.JWT_SECRET!
+};
+
+// jwt strategy
+const strategy = new Strategy(jwtOptions, async (jwtPayload, callback) => {
+    try {
+        // look up user id in jwt payload
+        const user = await User.findById(jwtPayload.id);
+
+        // user not found
+        if (!user) throw new Error('Unauthorized');
+
+        // user found, return user
+        return callback(null,  user);
+    }
+    catch (err: unknown) {
+        // return error but no user
+        return callback(err, false);
+    }
+});
+
+passport.use(strategy);
 
 // cors config - allow our react client to make api calls
 app.use(cors({
