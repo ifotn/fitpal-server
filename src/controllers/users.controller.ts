@@ -22,7 +22,7 @@ const setTokenCookie = (res: Response,  token: string): void => {
     res.cookie('authToken', token,  {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production' ? true : false,
-        sameSite: 'none'
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
     });
 };
 
