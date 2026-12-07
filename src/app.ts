@@ -64,7 +64,8 @@ passport.use(strategy);
 app.use(cors({
     origin: process.env.CLIENT_DOMAIN,
     methods: 'GET,POST,PUT,DELETE,HEAD,OPTIONS',
-    allowedHeaders: 'Content-Type'
+    allowedHeaders: 'Content-Type,Authorization',
+    credentials: true
 }));
 
 // swagger setup for api doc generation
